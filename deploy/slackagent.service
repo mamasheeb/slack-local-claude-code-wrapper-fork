@@ -1,0 +1,23 @@
+# systemd user service (Linux). EDIT the paths, then:
+#   mkdir -p ~/.config/systemd/user
+#   cp deploy/slackagent.service ~/.config/systemd/user/
+#   systemctl --user daemon-reload && systemctl --user enable --now slackagent
+#   journalctl --user -u slackagent -f          # logs
+#   systemctl --user restart slackagent         # after .env / agent/ changes
+# To survive logout: loginctl enable-linger $USER
+[Unit]
+Description=Slack local Claude Code wrapper
+After=network-online.target
+
+[Service]
+WorkingDirectory=%h/slack-local-claude-code-wrapper
+# Absolute uv path: the systemd user manager's PATH won't include ~/.local/bin
+# (uv's default install location). Adjust if `which uv` says otherwise, and
+# keep ~/.local/bin on PATH — the SDK also needs node/claude from there.
+ExecStart=%h/.local/bin/uv run slackagent
+Environment="PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin"
+Restart=on-failure
+RestartSec=15
+
+[Install]
+WantedBy=default.target

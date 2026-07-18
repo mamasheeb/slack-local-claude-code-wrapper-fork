@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
+  "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  macOS launchd user agent: keeps the bot running across logouts/crashes.
+  EDIT the three /Users/YOU/... paths below, then:
+    cp deploy/com.example.slackagent.plist ~/Library/LaunchAgents/
+    launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.example.slackagent.plist
+  Manage:
+    launchctl kickstart -k gui/$(id -u)/com.example.slackagent   # restart
+    launchctl bootout   gui/$(id -u)/com.example.slackagent      # stop
+    tail -f slackagent.err.log                                   # logs
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.example.slackagent</string>
+
+  <key>ProgramArguments</key>
+  <array>
+    <!-- absolute path to uv: `which uv` (often /opt/homebrew/bin/uv) -->
+    <string>/opt/homebrew/bin/uv</string>
+    <string>run</string>
+    <string>slackagent</string>
+  </array>
+
+  <key>WorkingDirectory</key>
+  <string>/Users/YOU/slack-local-claude-code-wrapper</string>
+
+  <key>StandardOutPath</key>
+  <string>/Users/YOU/slack-local-claude-code-wrapper/slackagent.out.log</string>
+  <key>StandardErrorPath</key>
+  <string>/Users/YOU/slack-local-claude-code-wrapper/slackagent.err.log</string>
+
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <dict>
+    <key>SuccessfulExit</key>
+    <false/>
+  </dict>
+  <key>ThrottleInterval</key>
+  <integer>15</integer>
+
+  <key>EnvironmentVariables</key>
+  <dict>
+    <!-- launchd agents get a minimal PATH; the SDK needs node/claude on it -->
+    <key>PATH</key>
+    <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
+  </dict>
+</dict>
+</plist>

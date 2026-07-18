@@ -1,0 +1,20 @@
+# Secrets must NEVER enter the image — env vars are injected at runtime.
+# Covers .env.bak, .env.production, .env.local, ... (keep the example).
+.env*
+!.env.example
+
+# Local runtime state (lives on the volume in containers)
+sessions.json
+*.log
+agent/workspace/*
+!agent/workspace/.gitkeep
+
+# Build/dev noise
+.git
+.venv
+__pycache__
+*.py[cod]
+.pytest_cache
+.DS_Store
+Dockerfile
+docker-compose.yml

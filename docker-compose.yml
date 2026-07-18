@@ -1,0 +1,25 @@
+# Self-host the Slack agent with Docker:
+#
+#   cp .env.example .env       # fill in tokens; use AUTH_MODE=api_key on servers
+#   docker compose up -d --build
+#   docker compose logs -f
+#
+# After editing agent/ (system prompt, commands, skills):
+#   docker compose up -d --build     # re-syncs the definition; memory persists
+#
+# ONE instance only — scale/replicas > 1 means duplicate Slack replies.
+services:
+  slackagent:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      # Persistent state lives on the /data volume:
+      AGENT_DIR: /data/agent               # definition re-synced from image each start; memory/ + workspace/ persist
+      AGENT_SESSIONS_FILE: /data/sessions.json
+      CLAUDE_CONFIG_DIR: /data/.claude     # Claude CLI session transcripts (conversation memory across restarts)
+    volumes:
+      - slackagent-data:/data
+
+volumes:
+  slackagent-data:

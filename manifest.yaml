@@ -1,0 +1,44 @@
+# Slack app manifest — create the app at https://api.slack.com/apps →
+# "Create New App" → "From a manifest" → pick your workspace → paste this (YAML tab).
+# Then:
+#   (1) Install App → Install to Workspace → copy the xoxb- Bot User OAuth Token → .env
+#   (2) Basic Information → App-Level Tokens → Generate with scope `connections:write`
+#       → copy the xapp- token → .env
+# Rename the app/bot below to whatever you like before creating it.
+display_information:
+  name: Claude Agent
+  description: A local Claude Code session wrapped as a Slack agent.
+  background_color: "#1f2430"
+
+features:
+  bot_user:
+    display_name: claude-agent
+    always_online: true
+  app_home:
+    home_tab_enabled: false
+    messages_tab_enabled: true        # without these two, users can't DM the bot
+    messages_tab_read_only_enabled: false
+
+oauth_config:
+  scopes:
+    bot:
+      - app_mentions:read   # hear @mentions in channels
+      - chat:write          # post + update replies
+      - im:history          # hear direct messages
+      - channels:history    # hear thread replies in public channels it's in
+      - groups:history      # hear thread replies in private channels it's in
+      - mpim:history        # hear thread replies in group DMs it's in
+      - reactions:write     # 👀 / ✅ acknowledgment reactions
+      - files:write         # upload files the agent produces
+
+settings:
+  event_subscriptions:
+    bot_events:
+      - app_mention         # @agent in a channel
+      - message.im          # DMs with the bot
+      - message.channels    # replies in threads the bot is part of (public)
+      - message.groups      # replies in threads the bot is part of (private)
+      - message.mpim        # replies in threads in group DMs
+  org_deploy_enabled: false
+  socket_mode_enabled: true # no public URL needed; runs from your machine
+  token_rotation_enabled: false
